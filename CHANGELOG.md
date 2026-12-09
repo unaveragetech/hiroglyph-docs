@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Security
-- New default format v3 (`HIR3`): compression, padding, AES-256-GCM, ChaCha20-Poly1305, keyed glyph substitution and transposition; scrypt + HKDF keys
+- New default format v3 (`HIR3`): layered authenticated encryption plus a keyed glyph-encoding step (construction details intentionally not published; see docs/SECURITY_LAYERS.md)
 - Passwords, plaintext previews and key bytes are no longer printed; the launcher no longer prints `HIRO_KEY`
 - Server rejects negative `Content-Length` and malformed bodies
 

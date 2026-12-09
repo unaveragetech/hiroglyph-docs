@@ -1,6 +1,6 @@
 # Encoding Example (Before vs After)
 
-> **Format v3 (2026-12):** new glyphs use keyed glyph layers, scrypt, AES-256-GCM and ChaCha20-Poly1305. This example shows the legacy v1 format, which is still readable. To reproduce it use `use_per_file_salt=False`. See [SECURITY_LAYERS.md](SECURITY_LAYERS.md).
+> **Format v3 (2026-12):** new glyphs use a layered, keyed construction; the specific algorithms and how they are combined are intentionally not published here (see "Why some details aren't here" in SECURITY_LAYERS.md). This example shows the legacy v1 format, which is still readable. To reproduce it use `use_per_file_salt=False`. See [SECURITY_LAYERS.md](SECURITY_LAYERS.md).
 
 This document shows a concrete HIRO encoding example with:
 - original plaintext (before)

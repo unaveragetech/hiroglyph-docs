@@ -1,6 +1,6 @@
 # Addons and Repository Overview
 
-> **Format v3:** new glyphs use keyed glyph layers, scrypt, AES-256-GCM and ChaCha20-Poly1305. Integrity is now checked by authenticated encryption; the SHA3-512 check below applies to older files. Addons are unchanged. See [SECURITY_LAYERS.md](SECURITY_LAYERS.md).
+> **Format v3:** new glyphs use a layered, keyed construction; the specific algorithms and how they are combined are intentionally not published here (see "Why some details aren't here" in SECURITY_LAYERS.md). Integrity is now checked by authenticated encryption; the SHA3-512 check below applies to older files. Addons are unchanged. See [SECURITY_LAYERS.md](SECURITY_LAYERS.md).
 
 This document explains the addon system and provides a detailed breakdown of each addon present in the repository. It also documents the repository structure and how addons integrate with the `glyph_runner` execution flow.
 

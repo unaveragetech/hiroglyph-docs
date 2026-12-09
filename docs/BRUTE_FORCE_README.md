@@ -36,6 +36,6 @@ The script will guide you through the demonstration with interactive prompts.
 
 The demo exercises guessing attacks against sample files. It does not prove the scheme secure.
 
-- The key is only as strong as the secret. A 256-bit cipher key does not help a weak password; scrypt makes each guess expensive, not impossible.
+- The key is only as strong as the secret. A 256-bit cipher key does not help a weak password; deliberate key-stretching makes each guess expensive, not impossible.
 - A `system` key comes from non-secret machine attributes (see [SECURITY_LAYERS.md](SECURITY_LAYERS.md)).
 - A long random passphrase or a generated key (`hiro.py generate-key`) is what makes brute force impractical.

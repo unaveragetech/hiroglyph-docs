@@ -1,6 +1,6 @@
 # What Is a Glyph?
 
-> **Format v3:** new glyphs use keyed glyph layers, scrypt, AES-256-GCM and ChaCha20-Poly1305. The file anatomy, diagrams and walkthroughs below describe the older formats (still readable). See [SECURITY_LAYERS.md](SECURITY_LAYERS.md).
+> **Format v3:** new glyphs use a layered, keyed construction; the specific algorithms and how they are combined are intentionally not published here (see "Why some details aren't here" in SECURITY_LAYERS.md). The file anatomy, diagrams and walkthroughs below describe the older formats (still readable). See [SECURITY_LAYERS.md](SECURITY_LAYERS.md).
 
 A `.glyph` file is an encrypted, visually-encoded blob of data that looks like a stream of Unicode art symbols but secretly holds executable code, scripts, or any other content. To the naked eye it is indistinguishable from a decorative pattern; to the system that created it, it is a fully runnable program.
 
@@ -72,11 +72,11 @@ A `.glyph` file is a single line of symbols with no filename, no extension hint,
 ### Version 3 (HIR3 — current default)
 
 ```
-[header: "HIR3" | scrypt cost | 16-byte salt  = 56 symbols, public table]
-[sealed payload: keyed substitution + keyed shuffle, parity symbols interleaved]
+[header: "HIR3" | cost parameter | 16-byte random value  = 56 symbols, public table]
+[sealed payload: keyed glyph encoding, parity symbols interleaved]
 ```
 
-The sealed payload is compressed, padded, and encrypted twice (AES-256-GCM, then ChaCha20-Poly1305). Full details: [SECURITY_LAYERS.md](SECURITY_LAYERS.md). The sections below describe v0–v2, which are still readable.
+The sealed payload is compressed, padded, and run through layered authenticated encryption; which algorithms and in what order is intentionally not detailed here. Full (still limited) details: [SECURITY_LAYERS.md](SECURITY_LAYERS.md). The sections below describe v0–v2, which are still readable.
 
 ### Version 1 (HIRO — legacy)
 
