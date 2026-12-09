@@ -1,5 +1,7 @@
 # Project Hiro vs Standard AES
 
+> **Format v3:** new glyphs use keyed glyph layers, scrypt, AES-256-GCM and ChaCha20-Poly1305. HIRO now uses AES-256-GCM as one of its layers, so the comparisons and diagrams below refer to the older formats. See [SECURITY_LAYERS.md](SECURITY_LAYERS.md).
+
 ## Executive Summary
 
 Project Hiro should not be described as a cryptographic primitive that is stronger than standard AES.
@@ -142,10 +144,10 @@ The repository already contains strong lower-level coverage for:
 - some security benchmarking and brute-force analysis
 
 Relevant files:
-- [tests/test_hiro_comprehensive.py](C:/Users/b0052/Desktop/python%20projects/Projects/hiroglyph/tests/test_hiro_comprehensive.py)
-- [tests/test_addon_memory.py](C:/Users/b0052/Desktop/python%20projects/Projects/hiroglyph/tests/test_addon_memory.py)
-- [tests/test_rainbow_table.py](C:/Users/b0052/Desktop/python%20projects/Projects/hiroglyph/tests/test_rainbow_table.py)
-- [docs/HIRO_SECURITY_WHITEPAPER.md](C:/Users/b0052/Desktop/python%20projects/Projects/hiroglyph/docs/HIRO_SECURITY_WHITEPAPER.md)
+- `tests/test_hiro_comprehensive.py`
+- `tests/test_addon_memory.py`
+- `tests/test_rainbow_table.py`
+- `docs/HIRO_SECURITY_WHITEPAPER.md`
 
 ### Where the biggest residual risks are
 
@@ -187,11 +189,11 @@ Claims to avoid:
 
 The packaged executable is now covered by:
 
-- [tests/test_exe_regression.py](C:/Users/b0052/Desktop/python%20projects/Projects/hiroglyph/tests/test_exe_regression.py)
-- [exe_assets/local_import_script.py](C:/Users/b0052/Desktop/python%20projects/Projects/hiroglyph/exe_assets/local_import_script.py)
-- [exe_assets/async_workload.py](C:/Users/b0052/Desktop/python%20projects/Projects/hiroglyph/exe_assets/async_workload.py)
-- [exe_assets/dashboard.html](C:/Users/b0052/Desktop/python%20projects/Projects/hiroglyph/exe_assets/dashboard.html)
-- [exe_assets/analytics.js](C:/Users/b0052/Desktop/python%20projects/Projects/hiroglyph/exe_assets/analytics.js)
+- `tests/test_exe_regression.py`
+- `exe_assets/local_import_script.py`
+- `exe_assets/async_workload.py`
+- `exe_assets/dashboard.html`
+- `exe_assets/analytics.js`
 
 ## What the exe suite checks
 

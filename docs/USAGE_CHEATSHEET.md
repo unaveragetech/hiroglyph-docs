@@ -16,7 +16,7 @@ The standalone Windows build exposes the same commands:
 .\dist\hiroglyph.exe <command> [options]
 ```
 
-`glyph_runner.py` still exists as a legacy runner, but current docs and the packaged executable use `hiro.py run`.
+`glyph_runner.py` still exists as a secondary runner (it shares the `hiro.py` encoder), but current docs and the packaged executable use `hiro.py run`.
 
 ## Encode
 
@@ -38,6 +38,16 @@ python hiro.py encode --input page.html --html --key-type system --output page.g
 
 # Encode with formatted art output
 python hiro.py encode --input script.py --key-type system --output script.glyph --width 20 --art --verbose
+```
+
+## Format Options
+
+```powershell
+# Default output is the layered v3 format; write v2 for pre-v3 decoders
+python hiro.py encode --input app.py --file-type python --key-type password --key-source secret --no-glyph-layers --output app.glyph
+
+# Rebuild the glyph core after changing hiro.py or moving machines
+python tools\rebuild_glyph_core.py
 ```
 
 ## Decode

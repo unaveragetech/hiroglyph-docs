@@ -1,5 +1,7 @@
 # Crypto-Hieroglyphic Encoder: A Novel Approach to Secure Code Execution
 
+> **Format v3 (2026-12):** new glyphs use keyed glyph layers, scrypt, AES-256-GCM and ChaCha20-Poly1305. The cryptography and security analysis below describe the older formats, which are still readable but no longer written by default. See [SECURITY_LAYERS.md](SECURITY_LAYERS.md), which also states the limits.
+
 ## Executive Summary
 
 The Crypto-Hieroglyphic Encoder represents a groundbreaking cryptographic system that combines symmetric encryption, visual encoding, and system-bound key derivation to create secure, obfuscated executable content. By transforming scripts and data into visually appealing hieroglyphic symbols, this system enables secure distribution and execution of multiple file types without traditional decryption artifacts.

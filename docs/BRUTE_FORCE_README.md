@@ -34,21 +34,8 @@ The script will guide you through the demonstration with interactive prompts.
 
 ## Security Analysis
 
-The demonstration proves that Crypto-Hieroglyphic encryption is secure because:
+The demo exercises guessing attacks against sample files. It does not prove the scheme secure.
 
-- **256-bit key strength** (equivalent to AES-256)
-- **System fingerprinting** prevents rainbow table attacks
-- **Random IV** ensures semantic security
-- **SHA3-512 integrity** prevents tampering
-- **Memory-only execution** prevents forensic analysis
-- **Visual encoding** provides plausible deniability
-
-## Key Statistics
-
-- **Key Space**: 2^256 possible keys
-- **Time to brute force**: ~3.7 sextillion years (at 1 million attempts/second)
-- **Universe age**: ~13.8 billion years
-- **Security margin**: 267 million times older than the universe
-
-This encryption cannot be broken with current or foreseeable technology!</content>
-<parameter name="filePath">c:\Users\b0052\Desktop\hiroglyph\BRUTE_FORCE_README.md
+- The key is only as strong as the secret. A 256-bit cipher key does not help a weak password; scrypt makes each guess expensive, not impossible.
+- A `system` key comes from non-secret machine attributes (see [SECURITY_LAYERS.md](SECURITY_LAYERS.md)).
+- A long random passphrase or a generated key (`hiro.py generate-key`) is what makes brute force impractical.

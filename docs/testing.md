@@ -1,8 +1,10 @@
 # Project Hiro — Comprehensive Test Documentation
 
 > **Suite location**: `tests/test_hiro_comprehensive.py`  
-> **Total tests**: 126 across 13 sections  
-> **Run command**: `pytest tests/test_hiro_comprehensive.py -v`
+> **Total tests**: 126 across 13 sections in this file; the whole suite is 340 passed, 5 skipped  
+> **Run command**: `pytest tests/test_hiro_comprehensive.py -v` (everything: `pytest tests`)
+>
+> Sections 1–3 and 8 analyse the v0–v2 SHA3 stream cipher, which is still supported. The default v3 format is covered in [Section 14](#14-layered-format-v3) and `docs/SECURITY_LAYERS.md`.
 
 This document explains every test in detail — what it verifies, why that property matters, and how the result compares to production AES-256-GCM and NIST-accepted standards.
 
@@ -183,7 +185,7 @@ End-to-end: `encode_message` → `decode_message` under every key type, with all
 `glyph_runner.py` is the execution engine. It decodes a `.glyph` file entirely in memory, then dispatches the content to an `exec()` call (for Python) or an addon handler (for other types). The critical guarantee is **no temp-file artifacts**: the decrypted source code never touches disk.
 
 ### Important implementation detail
-`glyph_runner.py` loads an older frozen snapshot of `HieroglyphicEncoder` from `glyph_core.glyph` at startup using its own `BootstrapDecoder`. This frozen snapshot is a different version from `hiro.py`'s current encoder. All glyph_runner tests use `gr_encode_to_file()` (which uses `glyph_runner.HieroglyphicEncoder`) rather than `encode_to_file()` (which uses `hiro.HieroglyphicEncoder`) to ensure both sides are on the same implementation.
+`glyph_runner.py` loads `HieroglyphicEncoder` from `glyph_core.glyph`, an encrypted copy of `hiro.py`, using its own `BootstrapDecoder`. Rebuild it with `python tools/rebuild_glyph_core.py` after changing `hiro.py`, so both runners behave the same. `tests/test_glyph_layers.py` covers the v3 format, tamper rejection, older formats and runner/CLI interchange.
 
 ### Tests
 
@@ -543,3 +545,23 @@ pytest tests/test_hiro_comprehensive.py -v -s -k "Security"
 | Multi-language exec | Yes — 5 target types | Not applicable | Unique to Hiro |
 
 **Conclusion**: Hiro's cryptographic output is statistically indistinguishable from AES-256-GCM ciphertext at every measurable property. The two meaningful engineering gaps are throughput (inherent hardware gap) and the MAC-then-Encrypt authentication order (NIST prefers Encrypt-then-MAC). For the system's intended use cases — secure script distribution, visual obfuscation, and system-bound execution — both gaps are acceptable trade-offs. For raw high-throughput data encryption or strict compliance scenarios, AES-256-GCM remains the correct choice.
+
+---
+
+## 14. Layered Format (v3)
+
+**File**: `tests/test_glyph_layers.py`
+
+| Test | What it verifies |
+|------|------------------|
+| `test_v3_roundtrip_is_lossless` | Multi-line, unicode, CRLF, large and random text round-trips exactly, with and without parity |
+| `test_output_uses_only_known_glyphs` | Output contains only the 8 data and 4 parity symbols |
+| `test_glyph_layer_is_keyed` | Decoding symbols with the public table does not reveal the sealed bytes (header excepted) |
+| `test_any_changed_glyph_is_rejected` | Changing any one symbol (header, body, last) fails decoding |
+| `test_wrong_key_is_rejected` | A wrong password fails cleanly |
+| `test_length_is_padded` | Short messages produce equal-length output |
+| `test_password_is_not_echoed` | Verbose output never prints the password or plaintext |
+| `test_v0_headerless_files_still_decode` | Files from the old core decode (system, password, aes) |
+| `test_v1_and_v2_still_decode` | `HIRO` and `HIR2` files decode |
+| `test_runner_core_and_hiro_are_interchangeable` | `glyph_runner` and `hiro` read each other's output |
+| `test_bootstrap_decoder_reads_v3_core` | The runner can load a v3 `glyph_core.glyph` |

@@ -60,8 +60,11 @@ python -m pytest
 # Run with coverage
 python -m pytest --cov=hiro --cov-report=html
 
-# Run comprehensive tests
-python comprehensive_test/test_all.py
+# After changing hiro.py, rebuild the glyph core (also on each new machine)
+python tools/rebuild_glyph_core.py
+
+# Run the full suite
+python -m pytest tests
 ```
 
 ## 📋 Pull Request Process
@@ -144,5 +147,4 @@ Contributors will be recognized in:
 - README.md acknowledgments section
 - GitHub repository contributors list
 
-Thank you for contributing to Crypto-Hieroglyphic Encoder! 🔐</content>
-<parameter name="filePath">c:\Users\b0052\Desktop\hiroglyph\CONTRIBUTING.md
+Thank you for contributing to Crypto-Hieroglyphic Encoder! 🔐

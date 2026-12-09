@@ -30,7 +30,13 @@ From the repo root:
 powershell -ExecutionPolicy Bypass -File .\build_standalone.ps1 -Clean
 ```
 
+The script rebuilds the glyph core first.
+
 Or directly:
+
+```powershell
+python tools\rebuild_glyph_core.py
+```
 
 ```powershell
 python -m PyInstaller --clean --noconfirm hiroglyph.spec
@@ -65,4 +71,4 @@ Expected result:
 
 Use `hiro.py` and `hiroglyph.exe` as the primary entry points going forward.
 
-`glyph_runner.py` remains in the repo as a legacy runner, but the packaged app avoids depending on that older execution path by running glyphs through the current `hiro.py` decoder and the shared addon system.
+`glyph_runner.py` remains in the repo as a secondary runner. It now loads the same encoder as `hiro.py`, but the packaged app still runs glyphs through the `hiro.py` decoder and the shared addon system.

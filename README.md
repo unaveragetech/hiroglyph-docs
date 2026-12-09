@@ -2,9 +2,9 @@
 
 [![Docs Only](https://img.shields.io/badge/repo-docs--only-blue)](#)
 [![License: SDUC](https://img.shields.io/badge/license-SDUC-orange)](LICENSE)
-[![Cipher](https://img.shields.io/badge/cipher-SHA3--512%20stream%20cipher-lightgrey)](docs/WHITE_PAPER.md)
-[![KDF](https://img.shields.io/badge/KDF-PBKDF2--SHA256-lightgrey)](docs/WHITE_PAPER.md)
-[![Integrity](https://img.shields.io/badge/integrity-SHA3--512-lightgrey)](docs/WHITE_PAPER.md)
+[![Cipher](https://img.shields.io/badge/cipher-AES--256--GCM%20%2B%20ChaCha20--Poly1305-lightgrey)](docs/SECURITY_LAYERS.md)
+[![KDF](https://img.shields.io/badge/KDF-scrypt%20%2B%20HKDF-lightgrey)](docs/SECURITY_LAYERS.md)
+[![Integrity](https://img.shields.io/badge/integrity-authenticated%20encryption-lightgrey)](docs/SECURITY_LAYERS.md)
 [![Status](https://img.shields.io/badge/status-research%2Fpersonal%20project-yellow)](docs/HIRO_VS_AES_AND_EXE_TESTING.md)
 
 Documentation for **Hiroglyph** (a.k.a. Project Hiro / Crypto-Hieroglyphic Encoder), a cryptographic system that transforms executable code and files into streams of Unicode hieroglyphic symbols. Encrypted content is visually indistinguishable from decorative art while remaining fully executable on authorised systems.
@@ -36,14 +36,14 @@ Documentation for **Hiroglyph** (a.k.a. Project Hiro / Crypto-Hieroglyphic Encod
 
 A `.glyph` file is an encrypted, visually-encoded file that looks like a stream of Unicode symbols but secretly contains executable code or data. See [docs/WHAT_IS_A_GLYPH.md](docs/WHAT_IS_A_GLYPH.md) for a full breakdown with annotated examples.
 
-There are two independent layers:
+There are two layers:
 
-1. **Cryptographic layer** — a custom SHA3-512-based keystream cipher (not the AES block cipher, despite the `aes` key-type name — see note below), PBKDF2/SHA3-512 key derivation, SHA3-512 integrity hashing.
-2. **Visual encoding layer** — every 3 bits of ciphertext becomes one of 8 hieroglyphic Unicode symbols.
+1. **Cryptographic layer** — in the current v3 format: scrypt key stretching, AES-256-GCM, then ChaCha20-Poly1305 (older v0–v2 files use a custom SHA3-512 keystream cipher with a SHA3-512 integrity hash, and are still readable).
+2. **Visual encoding layer** — every 3 bits of ciphertext becomes one of 8 hieroglyphic Unicode symbols. In v3 this layer is **keyed**: which symbol stands for which bits changes at every position, and the symbols are shuffled, so the symbols alone cannot be turned back into ciphertext.
 
-> **Naming note:** the `aes` key type refers to the *key material* (a raw "AES-style" 256-bit key string), not the cipher itself. All three key types feed the same custom stream cipher: `keystream = SHA3-512(key ‖ IV) ‖ SHA3-512(SHA3-512(key ‖ IV)) ‖ …`, XORed against the plaintext. It is not standardised, not hardware-accelerated (no AES-NI), and has had far less public cryptanalysis than AES-256-GCM. See [docs/HIRO_VS_AES_AND_EXE_TESTING.md](docs/HIRO_VS_AES_AND_EXE_TESTING.md).
+> **Naming note:** the `aes` key type refers to the *key material* (a raw key string), not a separate cipher. All three key types feed the same pipeline.
 
-The visual layer adds no cryptographic strength on its own — all security comes from the cryptographic layer. It adds *plausible deniability*: an encrypted payload can pass as decorative Unicode art rather than obvious ciphertext.
+The visual layer adds no entropy beyond your secret. It adds defence in depth and *plausible deniability*. Limits (weak passwords, non-secret system keys, no independent audit) are listed in [docs/SECURITY_LAYERS.md](docs/SECURITY_LAYERS.md), which is the authoritative description of the current format.
 
 ---
 
@@ -52,25 +52,25 @@ The visual layer adds no cryptographic strength on its own — all security come
 ```mermaid
 flowchart LR
     A["Source File\n.py .js .html\n.ts .java .bat"] --> B["Encoder"]
-    B --> C["1. Hash\nSHA3-512"]
-    C --> D["2. Encrypt\nSHA3-512 keystream XOR\n+ random IV + per-file salt"]
-    D --> E["3. Encode\n3 bits -> symbol\n+ parity symbols"]
-    E --> F[[".glyph File\nUnicode symbols only\nno filenames, no headers"]]
+    B --> C["1. Compress + pad"]
+    C --> D["2. Encrypt\nAES-256-GCM then\nChaCha20-Poly1305\nscrypt key + random salt"]
+    D --> E["3. Keyed glyph layers\nsubstitution + shuffle\n+ parity symbols"]
+    E --> F[[".glyph File\nUnicode symbols only\nno filenames"]]
     F --> G["Runner"]
-    G --> H["1. Decode\nsymbol -> bits"]
-    H --> I["2. Decrypt\nAES"]
-    I --> J["3. Verify\nSHA3-512 hash"]
+    G --> H["1. Strip parity\nread header"]
+    H --> I["2. Undo glyph layers"]
+    I --> J["3. Decrypt + verify tags"]
     J --> K{{"4. Execute\nor output plaintext"}}
 
     style F fill:#2b2140,stroke:#8b5cf6,color:#fff
     style K fill:#1f3b2c,stroke:#22c55e,color:#fff
 ```
 
-1. **Hash** — the plaintext is hashed (SHA3-512) so the runner can verify integrity after decryption.
-2. **Encrypt** — the plaintext is encrypted with AES using a key derived from one of three key types (below). Each encryption uses a random IV; the current on-disk format (`HIR2`) also stores a per-file random salt, defeating rainbow-table attacks across files encrypted with the same password.
-3. **Encode** — the ciphertext bytes are mapped 3 bits at a time onto 8 hieroglyphic symbols, plus 4 additional parity symbols used for lightweight error correction.
+1. **Compress and pad** — text is compressed when that helps, then padded to a block boundary to blur its length.
+2. **Encrypt** — two independent authenticated ciphers, with separate keys derived from your secret and a random per-file salt.
+3. **Glyph layers** — ciphertext bytes become symbols (3 bits each); a keyed substitution and keyed shuffle then scramble them, and parity symbols are added for corruption detection.
 
-Decoding reverses the process: symbols → bits → ciphertext → decrypt → verify hash → execute (or output as plaintext, if the operation is a decode rather than a run).
+Decoding reverses the process: strip parity → read header → undo shuffle and substitution → decrypt and check both tags → decompress. Any tampering or wrong key is rejected.
 
 ### End-to-end sequence
 
@@ -83,22 +83,23 @@ sequenceDiagram
     participant A as Addon (per file type)
 
     U->>E: encode --input script.py --key-type password
-    E->>E: hash plaintext (SHA3-512)
-    E->>E: derive key (PBKDF2-SHA256, 100k rounds, random salt)
-    E->>E: XOR with SHA3-512 keystream, random IV
-    E->>F: write hieroglyphic symbols (HIR2 format)
+    E->>E: compress + pad
+    E->>E: derive keys (scrypt + HKDF, random salt)
+    E->>E: AES-256-GCM then ChaCha20-Poly1305
+    E->>E: keyed substitution + shuffle, add parity
+    E->>F: write symbols (HIR3 format)
     Note over F: Looks like decorative Unicode art
 
     U->>R: run script.glyph --key-type password
     R->>F: read symbols
-    R->>R: decode symbols -> ciphertext
-    R->>R: derive same key from password + salt
-    R->>R: XOR-decrypt with SHA3-512 keystream
-    R->>R: verify SHA3-512 hash
-    alt hash matches
+    R->>R: strip parity, read header (salt)
+    R->>R: derive same keys from password + salt
+    R->>R: undo shuffle + substitution
+    R->>R: decrypt, verify both tags
+    alt tags valid
         R->>A: dispatch by file type
         A-->>U: execution output
-    else hash mismatch
+    else any check fails
         R-->>U: integrity error, abort
     end
 ```
@@ -107,7 +108,8 @@ sequenceDiagram
 
 ## The Symbol Set
 
-Eight **data symbols** carry 3 bits each:
+Eight **data symbols** carry 3 bits each. In v3 this table applies directly only to the header; for the rest of the file the key decides each symbol's meaning and position.
+
 
 | Symbol | Bits | Symbol | Bits |
 |--------|------|--------|------|
@@ -145,24 +147,24 @@ graph LR
 | Key Type   | Description                                        | Use Case                        |
 |------------|-----------------------------------------------------|----------------------------------|
 | `system`   | Derived from CPU, RAM, hostname, and OS fingerprint | Lock a glyph to one machine      |
-| `password` | User-supplied passphrase (PBKDF2-SHA256, 100k rounds, per-file salt) | Share with people who know the password |
-| `aes`      | Raw 256-bit key string, supplied directly (name refers to key *material*, not the cipher) | Maximum control / scripting |
+| `password` | User-supplied passphrase (scrypt, per-file salt) | Share with people who know the password |
+| `aes`      | Raw 256-bit key string, supplied directly (name refers to key *material*, not a separate cipher) | Maximum control / scripting |
 
 ```mermaid
 flowchart TB
     K{{"Key Type"}}
     K -->|system| S["CPU model + RAM size\n+ hostname + OS name"]
-    S --> SH["SHA-256 fingerprint\nof hardware/software attrs"]
-    SH --> KEY["256-bit key"]
+    S --> SH["SHA-256 fingerprint\n(not secret: machine binding only)"]
+    SH --> KEY["stretched master key"]
 
     K -->|password| P["User passphrase"]
-    P --> PBKDF["PBKDF2-HMAC-SHA256\n100,000 rounds\n+ random per-file salt"]
+    P --> PBKDF["scrypt\n+ random per-file salt\nthen HKDF per layer"]
     PBKDF --> KEY
 
     K -->|aes| RAW["Raw key string\n(supplied directly)"]
     RAW --> KEY
 
-    KEY --> ENC["SHA3-512 keystream XOR\nwith random IV"]
+    KEY --> ENC["AES-256-GCM, ChaCha20-Poly1305,\nkeyed glyph substitution + shuffle"]
 ```
 
 A `system`-bound glyph can still be decrypted on another machine if the fingerprint is exported (`export-system-vars`) and supplied to the runner (`--system-vars-file`) — see [docs/WHAT_IS_A_GLYPH.md](docs/WHAT_IS_A_GLYPH.md).
@@ -265,6 +267,9 @@ Writing a custom addon: see [docs/ADDON_DEVELOPMENT_GUIDE.md](docs/ADDON_DEVELOP
 
 | Document | Description |
 |----------|-------------|
+| [docs/SECURITY_LAYERS.md](docs/SECURITY_LAYERS.md) | **Current format (v3):** layers, keys, limits, compatibility |
+| [docs/ROUNDTRIP_DETAILED.txt](docs/ROUNDTRIP_DETAILED.txt) | Every encode and decode step with inputs and outputs |
+| [docs/SAMPLE_REPEAT_ENCODE.txt](docs/SAMPLE_REPEAT_ENCODE.txt) | Same text encoded 10 times: all outputs differ, all decode correctly |
 | [docs/WHAT_IS_A_GLYPH.md](docs/WHAT_IS_A_GLYPH.md) | What a `.glyph` file is, the encoding scheme, annotated examples |
 | [docs/WHITE_PAPER.md](docs/WHITE_PAPER.md) | Full technical white paper: architecture, cryptography, security analysis |
 | [docs/HIRO_SECURITY_WHITEPAPER.md](docs/HIRO_SECURITY_WHITEPAPER.md) | Security properties, threat model, attack resistance |
@@ -287,7 +292,7 @@ Writing a custom addon: see [docs/ADDON_DEVELOPMENT_GUIDE.md](docs/ADDON_DEVELOP
 
 ## Security Note
 
-This system is a research/personal project, not an audited cryptographic library. [docs/HIRO_VS_AES_AND_EXE_TESTING.md](docs/HIRO_VS_AES_AND_EXE_TESTING.md) and [docs/HIRO_SECURITY_WHITEPAPER.md](docs/HIRO_SECURITY_WHITEPAPER.md) are explicit that it should not be treated as a stronger substitute for a standard, widely-reviewed AEAD construction (e.g. AES-256-GCM) — its value is in the combination of encryption, system binding, visual obfuscation, and in-memory execution, not in the primitive strength of the cipher itself. The optional HTTP execution server ([docs/GLYPH_SERVER_SECURITY.md](docs/GLYPH_SERVER_SECURITY.md)) is a live remote-code-execution endpoint by design and should only be run in trusted, access-controlled environments.
+This system is a research/personal project, not an audited cryptographic library. The current format combines standard, widely reviewed primitives (AES-256-GCM, ChaCha20-Poly1305, scrypt, HKDF) in a construction designed here that has not been independently reviewed; older v0–v2 files use a custom SHA3-512 stream cipher. [docs/SECURITY_LAYERS.md](docs/SECURITY_LAYERS.md) lists the limits, including weak passwords and the fact that a `system` key is not secret. [docs/HIRO_VS_AES_AND_EXE_TESTING.md](docs/HIRO_VS_AES_AND_EXE_TESTING.md) and [docs/HIRO_SECURITY_WHITEPAPER.md](docs/HIRO_SECURITY_WHITEPAPER.md) describe the older formats. The optional HTTP execution server ([docs/GLYPH_SERVER_SECURITY.md](docs/GLYPH_SERVER_SECURITY.md)) is a live remote-code-execution endpoint by design and should only be run in trusted, access-controlled environments.
 
 ---
 

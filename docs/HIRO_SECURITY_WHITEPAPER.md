@@ -1,5 +1,7 @@
 # HIRO Security Whitepaper (Technical Deep Dive)
 
+> **Format v3 (2026-12):** new glyphs use keyed glyph layers, scrypt, AES-256-GCM and ChaCha20-Poly1305. The SHA3-512 stream cipher analysis below applies only to v0 to v2 files. See [SECURITY_LAYERS.md](SECURITY_LAYERS.md).
+
 ## Overview
 
 HIRO is a hybrid protection framework for code distribution and execution that combines:

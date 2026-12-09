@@ -7,6 +7,7 @@ Use this checklist before publishing a new Project Hiro build or handing a binar
 ## 1. Working Tree
 
 - confirm the intended files are present
+- rebuild the glyph core: `python tools\rebuild_glyph_core.py`
 - confirm the packaged executable is rebuilt from the current source
 - confirm docs reflect the current entry points: `hiro.py` and `dist\hiroglyph.exe`
 
@@ -18,7 +19,7 @@ powershell -ExecutionPolicy Bypass -File .\build_standalone.ps1 -Clean
 
 Expected artifact:
 
-- [dist/hiroglyph.exe](C:/Users/b0052/Desktop/python%20projects/Projects/hiroglyph/dist/hiroglyph.exe)
+- `dist/hiroglyph.exe`
 
 ## 3. Run Regression Gates
 
@@ -53,7 +54,7 @@ python .\tools\generate_benchmark_report.py
 
 Expected artifact:
 
-- [artifacts/benchmark_report.json](C:/Users/b0052/Desktop/python%20projects/Projects/hiroglyph/artifacts/benchmark_report.json)
+- `artifacts/benchmark_report.json`
 
 Review:
 - encode/decode/run timings
@@ -82,7 +83,7 @@ Optional richer smoke:
 
 Before release notes or external sharing, keep messaging aligned with:
 
-- [docs/HIRO_VS_AES_AND_EXE_TESTING.md](C:/Users/b0052/Desktop/python%20projects/Projects/hiroglyph/docs/HIRO_VS_AES_AND_EXE_TESTING.md)
+- `docs/HIRO_VS_AES_AND_EXE_TESTING.md`
 
 Key rule:
 - describe Hiro as a protected execution and packaging framework

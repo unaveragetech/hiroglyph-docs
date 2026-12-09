@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- New default format v3 (`HIR3`): compression, padding, AES-256-GCM, ChaCha20-Poly1305, keyed glyph substitution and transposition; scrypt + HKDF keys
+- Passwords, plaintext previews and key bytes are no longer printed; the launcher no longer prints `HIRO_KEY`
+- Server rejects negative `Content-Length` and malformed bodies
+
+### Fixed
+- `glyph_runner`, the server and the GUIs now share the current encoder; they could not read `hiro.py` output before
+- `hiro.py` can decode headerless files written by the old core
+- Multi-line text encoded without a file type no longer loses its first line (v3)
+- Decoding a stream without parity symbols no longer drops data
+- `glyph_runner` falls back to the source core instead of exiting when `glyph_core.glyph` cannot be decrypted
+- `encode_aes_glyph.py --no-salt` now has an effect
+
+### Added
+- `--no-glyph-layers`, `tools/rebuild_glyph_core.py`, `docs/SECURITY_LAYERS.md`, `tests/test_glyph_layers.py`
+
 ### Added
 - **Cross-System Compatibility**: Export/import system variables for sharing encrypted files between systems
 - **Enhanced System Fingerprinting**: SHA256-hashed hardware attributes for improved obfuscation
@@ -71,5 +87,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Deprecated` for soon-to-be removed features
 - `Removed` for now removed features
 - `Fixed` for any bug fixes
-- `Security` in case of vulnerabilities</content>
-<parameter name="filePath">c:\Users\b0052\Desktop\hiroglyph\CHANGELOG.md
+- `Security` in case of vulnerabilities

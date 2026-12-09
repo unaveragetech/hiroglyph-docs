@@ -1,4 +1,6 @@
 ﻿Glyph Server Security and Threat Model
+
+> **Format v3:** new glyphs use keyed glyph layers, scrypt, AES-256-GCM and ChaCha20-Poly1305. The server reads all formats. It now rejects a negative `Content-Length`, a non-object body and a non-object `system_vars` with HTTP 400. Each v3 decode uses about 32 MiB (up to 256 MiB if the header asks for the maximum cost). The server executes whatever an authorised client sends. See [SECURITY_LAYERS.md](SECURITY_LAYERS.md).
 =====================================
 
 This document explains the security implications of the `glyph_server.py` service and the live execution vector that the Glyph project exposes.
