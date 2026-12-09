@@ -18,10 +18,11 @@ We are not publishing: which specific algorithms are used for which layer, their
 
 ## Keys
 
-- One master value is derived from your secret with a slow, memory-hard function and a random per-file value stored in the file's header.
-- That master value is split into a separate key for each layer, so no two layers share key material.
-- The derivation cost is recorded in the header and is bounded on decode, so a hostile file cannot force unbounded memory use.
-- A `key_id` your tools may display is derived from your secret through the same slow function; it identifies which secret made a file without being a shortcut for guessing it.
+- Your secret goes through a deliberately slow, memory-hard derivation step before it is used, combined with a random value unique to each file, so the same secret never produces the same output twice.
+- The cost of that derivation is recorded in the file and bounded on decode, so a hostile file can't force excessive resource use on whoever opens it.
+- A `key_id` your tools may display comes from the same slow derivation; it identifies which secret made a file without being a shortcut for guessing that secret.
+
+How that derived material becomes the keys actually used by each layer is not detailed here.
 
 ## Layout
 

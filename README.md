@@ -52,7 +52,7 @@ The visual layer adds no entropy beyond your secret. It adds defence in depth an
 flowchart LR
     A["Source File\n.py .js .html\n.ts .java .bat"] --> B["Encoder"]
     B --> C["1. Compress + pad"]
-    C --> D["2. Encrypt\nlayered authenticated encryption\nkey-stretched + random salt\n(details not published)"]
+    C --> D["2. Encrypt\n(construction not published)"]
     D --> E["3. Keyed glyph layers\n(mapping depends on key)\n+ parity symbols"]
     E --> F[[".glyph File\nUnicode symbols only\nno filenames"]]
     F --> G["Runner"]
@@ -66,7 +66,7 @@ flowchart LR
 ```
 
 1. **Compress and pad** — text is compressed when that helps, then padded to a block boundary to blur its length.
-2. **Encrypt** — two independent authenticated ciphers, with separate keys derived from your secret and a random per-file salt.
+2. **Encrypt** — authenticated encryption, keyed by your secret and a random per-file value (construction not detailed here).
 3. **Glyph layers** — ciphertext bytes become symbols (3 bits each) using a keyed mapping, so the public table alone cannot reverse this step; parity symbols are added for corruption detection.
 
 Decoding reverses the process: strip parity → read header → undo the keyed glyph mapping → decrypt and check authentication → decompress. Any tampering or wrong key is rejected.
@@ -83,7 +83,7 @@ sequenceDiagram
 
     U->>E: encode --input script.py --key-type password
     E->>E: compress + pad
-    E->>E: derive keys (key-stretched secret + random salt)
+    E->>E: derive keys (not detailed here)
     E->>E: layered authenticated encryption
     E->>E: keyed glyph mapping, add parity
     E->>F: write symbols (HIR3 format)
@@ -91,8 +91,8 @@ sequenceDiagram
 
     U->>R: run script.glyph --key-type password
     R->>F: read symbols
-    R->>R: strip parity, read header (salt)
-    R->>R: derive same keys from password + salt
+    R->>R: strip parity, read header
+    R->>R: derive the same keys
     R->>R: undo keyed glyph mapping
     R->>R: decrypt, verify both tags
     alt tags valid
@@ -146,25 +146,10 @@ graph LR
 | Key Type   | Description                                        | Use Case                        |
 |------------|-----------------------------------------------------|----------------------------------|
 | `system`   | Derived from CPU, RAM, hostname, and OS fingerprint | Lock a glyph to one machine      |
-| `password` | User-supplied passphrase (key-stretched, per-file salt) | Share with people who know the password |
+| `password` | User-supplied passphrase | Share with people who know the password |
 | `aes`      | Raw 256-bit key string, supplied directly (name refers to key *material*, not a separate cipher) | Maximum control / scripting |
 
-```mermaid
-flowchart TB
-    K{{"Key Type"}}
-    K -->|system| S["CPU model + RAM size\n+ hostname + OS name"]
-    S --> SH["SHA-256 fingerprint\n(not secret: machine binding only)"]
-    SH --> KEY["stretched master key"]
-
-    K -->|password| P["User passphrase"]
-    P --> PBKDF["key stretching\n+ random per-file salt\n(then split per layer)"]
-    PBKDF --> KEY
-
-    K -->|aes| RAW["Raw key string\n(supplied directly)"]
-    RAW --> KEY
-
-    KEY --> ENC["layered authenticated encryption,\nkeyed glyph mapping"]
-```
+All three key types feed the same pipeline; how each one is turned into the keys actually used is not detailed in this repository (see [docs/SECURITY_LAYERS.md](docs/SECURITY_LAYERS.md)).
 
 A `system`-bound glyph can still be decrypted on another machine if the fingerprint is exported (`export-system-vars`) and supplied to the runner (`--system-vars-file`) — see [docs/WHAT_IS_A_GLYPH.md](docs/WHAT_IS_A_GLYPH.md).
 
